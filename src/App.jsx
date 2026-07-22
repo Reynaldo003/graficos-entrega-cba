@@ -101,17 +101,26 @@ const MODELOS = [
 ];
 
 const VERSIONES = [
+  "Track",
   "Trendline",
   "Comfortline",
   "Highline",
+  "Life",
+  "Style",
   "Sportline",
+  "R-Line",
   "GLI",
   "GTI",
   "R",
   "Peak Edition",
+  "Dark Label",
+  "Panamericana",
+  "Aventura",
   "Robust",
   "Extreme",
   "Goal",
+  "Maxi Cargo",
+  "Cargo Van",
 ];
 
 const COLORES = [
@@ -1040,14 +1049,15 @@ function LabelModal({ icon, text, required = false }) {
   );
 }
 
-function ModalRegistroEntrega({ abierto, fechaEntregaInicial, entregasExistentes = [], onClose, onGuardado }) {  const [form, setForm] = useState(() =>
+function ModalRegistroEntrega({ abierto, fechaEntregaInicial, entregasExistentes = [], onClose, onGuardado }) {
+  const [form, setForm] = useState(() =>
     crearEstadoInicialEntrega(fechaEntregaInicial)
   );
   const [errores, setErrores] = useState({});
   const [guardando, setGuardando] = useState(false);
   const [errorGeneral, setErrorGeneral] = useState("");
 
- useEffect(() => {
+  useEffect(() => {
     if (!abierto) return;
 
     setForm(crearEstadoInicialEntrega(fechaEntregaInicial));
@@ -1338,7 +1348,7 @@ function ModalRegistroEntrega({ abierto, fechaEntregaInicial, entregasExistentes
               </select>
             </CampoModal>
 
-         <div className="md:col-span-2 xl:col-span-3">
+            <div className="md:col-span-2 xl:col-span-3">
               <CampoModal error={errores.fechaEntrega}>
                 <LabelModal icon={<Calendar size={14} />} text="Fecha y hora" required />
 
@@ -1374,8 +1384,8 @@ function ModalRegistroEntrega({ abierto, fechaEntregaInicial, entregasExistentes
                             activa
                               ? "bg-[#131E5C] text-white shadow-sm"
                               : ocupada
-                              ? "bg-red-50 text-red-300 line-through"
-                              : "bg-slate-100 text-[#131E5C] hover:bg-[#131E5C]/10",
+                                ? "bg-red-50 text-red-300 line-through"
+                                : "bg-slate-100 text-[#131E5C] hover:bg-[#131E5C]/10",
                           ].join(" ")}
                           title={ocupada ? "Horario ocupado" : hour}
                         >
@@ -1388,7 +1398,7 @@ function ModalRegistroEntrega({ abierto, fechaEntregaInicial, entregasExistentes
               </CampoModal>
             </div>
 
-           <CampoModal error={errores.asesorVentas}>
+            <CampoModal error={errores.asesorVentas}>
               <LabelModal icon={<UserCheck size={14} />} text="Asesor ventas" required />
               <select
                 value={form.asesorVentas}
@@ -2771,7 +2781,7 @@ export default function App() {
           />
         ) : null}
 
-      <ModalRegistroEntrega
+        <ModalRegistroEntrega
           abierto={modalRegistro.abierto}
           fechaEntregaInicial={modalRegistro.fechaEntrega}
           entregasExistentes={dealerRows}
