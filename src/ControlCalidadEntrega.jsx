@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { X, Loader2, ClipboardCheck, FileDown, Paperclip, Trash2 } from "lucide-react";
+import { X, Loader2, ClipboardCheck, FileDown, Paperclip, Trash2, ChevronDown } from "lucide-react";
 import { controlCalidadApi } from "./lib/apiControlCalidad";
 import { generarPdfControlCalidadLocal } from "./lib/pdfControlCalidadLocal";
 
@@ -138,6 +138,8 @@ export default function ControlCalidadEntregaModal({ entrega, onClose }) {
   const [horaRecepcion, setHoraRecepcion] = useState("");
   const [evidencias, setEvidencias] = useState([]);
   const [archivos, setArchivos] = useState([]);
+  // Solo un panel abierto a la vez; null permite cerrar ambos.
+  const [panelActivo, setPanelActivo] = useState("preparador");
   const [cargando, setCargando] = useState(true);
   const [guardando, setGuardando] = useState(false);
   const [modoBorradorLocal, setModoBorradorLocal] = useState(false);
@@ -413,52 +415,86 @@ export default function ControlCalidadEntregaModal({ entrega, onClose }) {
                     </span>
                   ) : null}
                   <span className="absolute whitespace-nowrap font-semibold text-[#152b50]" style={{ left: "86.2%", top: "78.65%", fontSize: "clamp(6px,.7vw,11px)" }}>{horaRecepcion12}</span>
-                  <div className="absolute flex items-center justify-center overflow-hidden text-center font-semibold text-[#152b50]" style={{ left: "58.3%", top: "81.7%", width: "36.1%", height: "2.2%", fontSize: "clamp(6px,.7vw,11px)" }}>{nombrePreparador}</div>
-                  <div className="absolute flex items-center justify-center overflow-hidden text-center font-semibold text-[#152b50]" style={{ left: "58.3%", top: "89%", width: "36.1%", height: "2.2%", fontSize: "clamp(6px,.7vw,11px)" }}>{nombreEjecutivo}</div>
+                  <div className="absolute flex items-center justify-center overflow-hidden text-center font-semibold text-[#152b50]" style={{ left: "57.6%", top: "81.7%", width: "38.4%", height: "2.2%", fontSize: "clamp(6px,.7vw,11px)" }}>{nombrePreparador}</div>
+                  <div className="absolute flex items-center justify-center overflow-hidden text-center font-semibold text-[#152b50]" style={{ left: "57.6%", top: "89%", width: "38.4%", height: "2.2%", fontSize: "clamp(6px,.7vw,11px)" }}>{nombreEjecutivo}</div>
                 </div>
                 <p className="mt-2 px-1 text-xs text-slate-600">Ahora están activos los checks del preparador y del ejecutivo. Las observaciones se limitan para que no se salgan de la hoja.</p>
               </section>
 
               <section className="min-w-0 rounded-2xl border border-slate-200 bg-white shadow-sm">
                 <div className="border-b border-slate-200 px-4 py-3">
-                  <div className="grid gap-2 text-xs font-bold uppercase tracking-wide text-slate-500 sm:grid-cols-3">
-                    <div>Concepto</div>
-                    <div className="text-center text-[#131E5C]">Preparador ({contestadasPrep}/{totalChecks})</div>
-                    <div className="text-center text-[#131E5C]">Ejecutivo ({contestadasEjec}/{totalChecks})</div>
-                  </div>
+                  <h3 className="text-sm font-black text-[#131E5C]">Check list de revisión</h3>
+                  <p className="mt-1 text-xs text-slate-500">Abre o cierra las secciones de cada responsable. Las respuestas se conservan al cerrarlas.</p>
                 </div>
 
-                <div className="max-h-[54vh] overflow-x-auto overflow-y-auto">
-                  {SECCIONES.map(([seccion, items]) => (
-                    <div key={seccion} className="border-b border-slate-200 last:border-b-0">
-                      <div className="bg-slate-50 px-4 py-2 text-sm font-black text-[#131E5C]">{seccion}</div>
-                      {items.map(([clave, texto]) => (
-                        <div key={clave} className="grid gap-3 border-t border-slate-100 px-4 py-3 lg:grid-cols-[minmax(150px,1fr)_minmax(220px,auto)_minmax(220px,auto)] sm:items-center">
-                          <div className="text-sm text-slate-800">{texto}</div>
-                          <div className="flex flex-wrap justify-start gap-2 sm:justify-center">
-                            {OPCIONES.map(([valor, label]) => (
-                              <RadioPill key={`prep-${clave}-${valor}`} name={`prep_${clave}`} label={label} checked={respuestasPrep[clave] === valor} onChange={() => actualizarRespuesta("preparador", clave, valor)} />
+                <div className="p-3 sm:p-4">
+                  {/* Dos botones horizontales; solo un responsable desplegado a la vez. */}
+                  <div className="grid grid-cols-2 gap-2" role="group" aria-label="Responsable del control de calidad">
+                    {[
+                      { rol: "preparador", titulo: "Preparador", contestadas: contestadasPrep },
+                      { rol: "ejecutivo", titulo: "Ejecutivo de ventas", contestadas: contestadasEjec },
+                    ].map(({ rol, titulo, contestadas }) => {
+                      const abierto = panelActivo === rol;
+                      return (
+                        <button
+                          key={rol}
+                          type="button"
+                          aria-expanded={abierto}
+                          aria-controls={`control-calidad-${rol}-${id}`}
+                          onClick={() => setPanelActivo((actual) => actual === rol ? null : rol)}
+                          className={`flex min-w-0 items-center justify-between gap-1.5 rounded-xl border px-2 py-3 text-left transition sm:gap-2 sm:px-4 ${abierto ? "border-blue-600 bg-blue-50 text-blue-950 shadow-sm" : "border-slate-200 bg-slate-50 text-[#131E5C] hover:bg-slate-100"}`}
+                        >
+                          <span className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+                            <ClipboardCheck size={17} className="hidden shrink-0 sm:block" />
+                            <span className="text-xs font-black sm:text-sm">{titulo}</span>
+                            <span className="shrink-0 rounded-full bg-blue-100 px-1.5 py-0.5 text-[10px] font-bold text-blue-900 sm:px-2 sm:text-xs">{contestadas}/{totalChecks}</span>
+                          </span>
+                          <ChevronDown size={17} className={`shrink-0 transition-transform ${abierto ? "rotate-180" : ""}`} />
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {panelActivo && (
+                    <div id={`control-calidad-${panelActivo}-${id}`} className="mt-3 overflow-hidden rounded-xl border border-slate-200 bg-white">
+                      <div className="max-h-[43vh] overflow-y-auto">
+                        {SECCIONES.map(([seccion, items]) => (
+                          <div key={`${panelActivo}-${seccion}`} className="border-b border-slate-200 last:border-b-0">
+                            <div className="bg-slate-50 px-4 py-2 text-xs font-black uppercase tracking-wide text-[#131E5C]">{seccion}</div>
+                            {items.map(([clave, texto]) => (
+                              <div key={`${panelActivo}-${clave}`} className="border-t border-slate-100 px-4 py-3">
+                                <p className="mb-2 text-sm font-medium text-slate-800">{texto}</p>
+                                <div className="flex flex-wrap gap-2">
+                                  {OPCIONES.map(([valor, label]) => (
+                                    <RadioPill
+                                      key={`${panelActivo}-${clave}-${valor}`}
+                                      name={`${panelActivo}_${clave}`}
+                                      label={label}
+                                      checked={(panelActivo === "preparador" ? respuestasPrep : respuestasEjec)[clave] === valor}
+                                      onChange={() => actualizarRespuesta(panelActivo, clave, valor)}
+                                    />
+                                  ))}
+                                </div>
+                              </div>
                             ))}
                           </div>
-                          <div className="flex flex-wrap justify-start gap-2 sm:justify-center">
-                            {OPCIONES.map(([valor, label]) => (
-                              <RadioPill key={`ejec-${clave}-${valor}`} name={`ejec_${clave}`} label={label} checked={respuestasEjec[clave] === valor} onChange={() => actualizarRespuesta("ejecutivo", clave, valor)} />
-                            ))}
-                          </div>
-                        </div>
-                      ))}
+                        ))}
+                      </div>
                     </div>
-                  ))}
+                  )}
                 </div>
 
                 <div className="border-t border-slate-200 p-4">
+                  {/* Los nombres permanecen visibles aun cuando las pestañas de checks esten cerradas. */}
+                  <div className="mb-4 grid gap-4 sm:grid-cols-2">
+                    <label className="block text-sm font-bold text-[#131E5C]">Nombre del preparador
+                      <input type="text" maxLength={120} value={nombrePreparador} onChange={(e) => setNombrePreparador(e.target.value)} className="mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-800 outline-none transition focus:border-blue-600" placeholder="Nombre que irá donde la firma del preparador" />
+                    </label>
+                    <label className="block text-sm font-bold text-[#131E5C]">Nombre del ejecutivo de ventas
+                      <input type="text" maxLength={120} value={nombreEjecutivo} onChange={(e) => setNombreEjecutivo(e.target.value)} className="mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-800 outline-none transition focus:border-blue-600" placeholder="Nombre que irá donde la firma del ejecutivo" />
+                    </label>
+                  </div>
                   <div className="grid gap-4 lg:grid-cols-2">
-                    <label className="text-sm font-bold text-[#131E5C]">Nombre del preparador
-                      <input type="text" maxLength={120} value={nombrePreparador} onChange={(e) => setNombrePreparador(e.target.value)} className="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-normal text-slate-800 outline-none transition focus:border-blue-600" placeholder="Nombre que irá donde la firma del preparador" />
-                    </label>
-                    <label className="text-sm font-bold text-[#131E5C]">Nombre del ejecutivo de ventas
-                      <input type="text" maxLength={120} value={nombreEjecutivo} onChange={(e) => setNombreEjecutivo(e.target.value)} className="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-normal text-slate-800 outline-none transition focus:border-blue-600" placeholder="Nombre que irá donde la firma del ejecutivo" />
-                    </label>
                     <div>
                       <p className="text-sm font-bold text-[#131E5C]">¿La unidad se recibió a tiempo?</p>
                       <div className="mt-2 flex flex-wrap gap-3">
