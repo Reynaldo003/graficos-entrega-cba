@@ -59,6 +59,7 @@ import {
 
 import { apiEntregas } from "./lib/apiEntregas";
 import { apiEntrega } from "./lib/apiEntrega";
+import ControlCalidadEntregaModal from "./ControlCalidadEntrega";
 
 const DEFAULT_DEALER = "VW Cordoba";
 const BRAND_BLUE = "#131E5C";
@@ -1442,6 +1443,7 @@ function ModalRegistroEntrega({ abierto, fechaEntregaInicial, entregasExistentes
 }
 
 function ModalDetalleEntrega({ entrega, onClose, onActualizado }) {
+  const [mostrarCalidad, setMostrarCalidad] = useState(false);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState("");
 
@@ -1524,8 +1526,13 @@ function ModalDetalleEntrega({ entrega, onClose, onActualizado }) {
             )}
             {entregada ? "Marcar como pendiente" : "Marcar como entregada"}
           </button>
+          <button type="button" onClick={() => setMostrarCalidad(true)}
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-blue-300 bg-blue-50 px-4 py-3 text-sm font-black text-[#131E5C] transition hover:bg-blue-100">
+            <ClipboardCheck size={17} /> Control de calidad
+          </button>
         </div>
       </div>
+      {mostrarCalidad ? <ControlCalidadEntregaModal entrega={entrega} onClose={() => setMostrarCalidad(false)} /> : null}
     </div>
   );
 }
