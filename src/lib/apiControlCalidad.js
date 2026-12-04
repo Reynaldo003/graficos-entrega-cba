@@ -4,9 +4,19 @@ function authHeaders() {
   const token = localStorage.getItem('auth.access');
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
-
 async function request(path, options = {}) {
-  const res = await fetch(`${API}${path}`, {
+  const url = new URL(`${API}${path}`);
+
+  const token = new URLSearchParams(
+    window.location.search
+  ).get("cc_token");
+
+  if (token) {
+    url.searchParams.set("cc_token", token);
+  }
+
+  const res = await fetch(url.toString(), {
+
     ...options,
     headers: {
       ...authHeaders(),
